@@ -1,15 +1,20 @@
 import streamlit as st
 import requests
 from bs4 import BeautifulSoup
+from datetime import datetime
 
-st.title("招聘抓取小工具")
+st.title("纽约华人招聘")
 
 if st.button("开始抓取"):
-    url = "https://www.python.org/jobs/"
-    r = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=20)
-    soup = BeautifulSoup(r.text, "html.parser")
-    for li in soup.select("ol.list-recent-jobs li")[:10]:
-        parts = list(li.select_one("span.listing-company-name").stripped_strings)
-        title, company = parts[-2], parts[-1]
-        location = li.select_one("span.listing-location a").text.strip()
-        st.write(title, "|", company, "|", location)
+    with st.spinner("正在抓取..."):
+        url = "https://www.hrzhaogong.com/jobs/us/ny"
+        r = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=20)
+        soup = BeautifulSoup(r.text, "html.parser")
+        jobs = []
+        for a in soup.select('a.font-semibold[href^="/jobs/"]')[:10]:
+            title = a.text.strip()
+            link = "https://www.hrzhaogong.com" + a["href"]
+            jobs.append((title, link))
+    st.success(f"抓到了 {len(jobs)} 条，时间 {datetime.now().strftime('%H:%M:%S')}")
+    for title, link in jobs:
+        st.write(f"[{title}]({link})")
